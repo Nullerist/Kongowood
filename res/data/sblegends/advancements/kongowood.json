@@ -1,0 +1,41 @@
+{
+  "parent": "last_smith:sagequoia",
+  "criteria": {
+    "has_blade": {
+      "conditions": {
+        "items": [
+          {
+            "type": "slashblade:slashblade",
+            "requestBlade": {
+              "name": "sblegends:kongowood"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.sblegends.kongowood.desc"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "slashblade:slashblade",
+      "nbt": "{Enchantments:[{id:\"minecraft:sharpness\",lvl:7s},{id:\"minecraft:smite\",lvl:10s},{id:\"minecraft:bane_of_arthropods\",lvl:8s},{id:\"minecraft:unbreaking\",lvl:12s}],bladeState:{AttackAmplifier:0.0f,ComboRoot:\"slashblade:standby\",Damage:0,ModelName:\"sblegends:model/kongowood.obj\",RepairCounter:0,SpecialAttackType:\"sblegends:thousand_forgings\",StandbyRenderType:4b,SummonedSwordColor:15972686,SummonedSwordColorInverse:0b,TargetEntity:0,TextureName:\"sblegends:model/kongowood.png\",_onClick:0b,adjustXYZ:[0.0d,0.0d,0.0d],baseAttackModifier:48.0f,currentCombo:\"slashblade:none\",fallDecreaseRate:0.0f,isBroken:0b,isDefaultBewitched:1b,isSealed:0b,killCount:0,lastActionTime:0L,maxDamage:2031,proudSoul:0,translationKey:\"item.sblegends.kongowood\"}}"
+    },
+    "show_toast": true,
+    "title": {
+      "color": "gold",
+      "translate": "advancement.sblegends.kongowood.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_blade"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

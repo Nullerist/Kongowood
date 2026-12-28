@@ -1,0 +1,36 @@
+{
+  "name": "sblegends:kongowood",
+  "creativeGroup": "last_smith:slashblade",
+  "enchantments": [
+    {
+      "id": "minecraft:sharpness",
+      "lvl": 7
+    },
+    {
+      "id": "minecraft:smite",
+      "lvl": 10
+    },
+    {
+      "id": "minecraft:bane_of_arthropods",
+      "lvl": 8
+    },
+    {
+      "id": "minecraft:unbreaking",
+      "lvl": 12
+    }
+  ],
+  "properties": {
+    "attack_base": 48,
+    "max_damage": 2031,
+    "slash_art": "sblegends:thousand_forgings",
+    "sword_type": [
+      "bewitched"
+    ]
+  },
+  "render": {
+    "carry_type": "katana",
+    "model": "sblegends:model/kongowood.obj",
+    "texture": "sblegends:model/kongowood.png",
+    "summon_sword_color": 15972686
+  }
+}

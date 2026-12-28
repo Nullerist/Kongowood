@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="sblegends"
+version="1.1.5-alpha"
+logoFile="logo.png"
+displayName="拔刀剑传说 · 金刚木"
+description="""The final tempering of Sagequoia."""
+[[dependencies.sblegends]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.32,48)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.sblegends]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.sblegends]]
+modId="slashblade"
+mandatory=true
+versionRange="[1.9.67]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.sblegends]]
+modId="last_smith"
+mandatory=true
+versionRange="[1.1.9-1.20.1]"
+ordering="AFTER"
+side="BOTH"

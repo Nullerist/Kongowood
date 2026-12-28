@@ -1,0 +1,38 @@
+{
+  "type": "sblegends:kongowood_shaped",
+  "blade": "sblegends:kongowood",
+  "category": "equipment",
+  "pattern": [
+    "DND",
+    "SBS",
+    "ANA"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "A": {
+      "item": "minecraft:ancient_debris"
+    },
+    "S": {
+      "item": "slashblade:proudsoul_trapezohedron"
+    },
+    "B": {
+      "item": "slashblade:slashblade",
+      "type": "slashblade:blade",
+      "request": {
+        "name": "last_smith:sagequoia",
+        "kill": 5000,
+        "proud_soul": 50000,
+        "refine": 50
+      }
+    }
+  },
+  "result": {
+    "item": "slashblade:slashblade"
+  },
+  "show_notification": true
+}
