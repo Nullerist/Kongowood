@@ -14,7 +14,7 @@ Set-Location $PSScriptRoot
 
 $ExpectedEcjSha256 = 'AC0BA5876EAF7EBB47749A0D1BE179C51F194B9DD0B875D1C09E1B530F5A2DB5'
 
-if (-not $JarPath) { $JarPath = Join-Path $PSScriptRoot 'dist\Kongowood-1.1.5-alpha.jar' }
+if (-not $JarPath) { $JarPath = Join-Path $PSScriptRoot 'dist\Kongowood-1.1.5.jar' }
 if (-not (Test-Path -LiteralPath $JarPath)) {
     throw "Artifact JAR not found: $JarPath. Run build.ps1 first or pass -JarPath <path-to-jar>."
 }
@@ -104,15 +104,15 @@ function Read-EntryText($zip, $name) {
 }
 
 $expectedStaticHashes = [ordered]@{
-    'assets/sblegends/lang/en_us.json'                     = '4D69D1AC00B08AB5F21516849C33784996ADF453A7FABA37C4837D049FD0C811'
-    'assets/sblegends/lang/zh_cn.json'                     = '0F8227A6207AF18F0940A12146E0565CD177A69AD204C5A7A60904B292BEE1F4'
+    'assets/sblegends/lang/en_us.json'                     = '6038EC6314B83EC032CC9D45906B4F09085303F59B26983B34C6E9E484A7A0DE'
+    'assets/sblegends/lang/zh_cn.json'                     = '390B11DAA3F635D7B5214A4574899A76F67426F1FB8ACF393F0C4FBFE88A5FA2'
     'assets/sblegends/model/kongowood.obj'                 = '099039F094AA56F0C6E01C1A35B2D02209DB0A9342B65AD88D6C2E1BB0E41215'
     'assets/sblegends/model/kongowood.png'                 = 'AAE6968484FDB54BB49199CE692D1F8C15596CD07E4E50873AE9BC1BC98653FA'
-    'data/sblegends/advancements/kongowood.json'           = '0ABC92F26B318FB30D8B576521092ADB5A2A989813516DEC4576772231CB9215'
+    'data/sblegends/advancements/kongowood.json'           = '64066F7ED30FE1A8766DE31BF4351E5CA3478EEE48EBA68B7825569A17ED8A5E'
     'data/sblegends/recipes/kongowood.json'                = '1417DFB46FE9DEECD488CA48EE7958D430BAE665BD9ADC2BB0457A83BC019FEF'
-    'data/sblegends/slashblade/named_blades/kongowood.json' = '04F801D20D751A490240F8E6C34BCA98ADFF024BD763EE9BA34257F058D4B48C'
+    'data/sblegends/slashblade/named_blades/kongowood.json' = '013DBB2781596029FD73514A393B8C5A53773A1E44F5911ACE5B2F0F0174ED99'
     'logo.png'                                             = '005FC25BF21CC25DBF2F845364BF9F9AF08266E525A60A636078F77F08F6634D'
-    'META-INF/mods.toml'                                   = 'BBA921E769EB31AAAE1118E0BEC20AA5965B1AEAAB9F67304D0ED6D71F0B65E2'
+    'META-INF/mods.toml'                                   = '9760102D68C473FC867F1677F5D587174D9C54D6975D504434A98992F44A40B7'
     'pack.mcmeta'                                          = '083239B5F12BC863B02E647625BD0F718CB775DE65E7A6A9CBB0070A2D57D7ED'
 }
 
@@ -142,7 +142,7 @@ try {
     Write-Output '=== 3. Bytecode Reference & Purity Checks ==='
     $iso = [Text.Encoding]::GetEncoding(28591)
     $krText = $iso.GetString((Read-EntryBytes $zip 'dev/sblegends/KongowoodRecipe.class'))
-    foreach ($sym in 'SlashBladeShapedRecipe', 'SlashBladeShapedRecipeSerializer', 'f_44076_', 'KongowoodRecipeRules', 'SERIALIZER', 'm_7707_', 'm_5874_') {
+    foreach ($sym in 'SlashBladeShapedRecipe', 'SlashBladeShapedRecipeSerializer', 'f_44076_', 'f_44977_', 'f_44978_', 'f_44979_', 'f_44986_', 'f_44988_', 'KongowoodRecipeRules', 'SERIALIZER', 'm_7707_', 'm_5874_') {
         if (-not $krText.Contains($sym)) { throw "KongowoodRecipe.class missing expected bytecode ref: $sym" }
     }
     $krrText = $iso.GetString((Read-EntryBytes $zip 'dev/sblegends/KongowoodRecipeRules.class'))
@@ -155,7 +155,8 @@ try {
     $mcmeta = Read-EntryText $zip 'pack.mcmeta' | ConvertFrom-Json
     if ($mcmeta.pack.pack_format -ne 15) { throw "Unexpected pack_format: $($mcmeta.pack.pack_format)" }
     $toml = Read-EntryText $zip 'META-INF/mods.toml'
-    if (-not $toml.Contains('version="1.1.5-alpha"')) { throw 'mods.toml missing version="1.1.5-alpha"' }
+    if (-not $toml.Contains('version="1.1.5"')) { throw 'mods.toml missing version="1.1.5"' }
+    if ($toml.Contains('1.1.5-alpha')) { throw 'mods.toml must not contain 1.1.5-alpha' }
     if (-not $toml.Contains('license="All Rights Reserved"')) { throw 'mods.toml license changed unexpectedly' }
     foreach ($forbiddenDep in 'slashblade_useful_addon', 'legendreliclib', 'godbladepilot', 'sbro') {
         if ($toml.ToLower().Contains($forbiddenDep)) { throw "Unexpected dependency in mods.toml: $forbiddenDep" }
@@ -166,24 +167,29 @@ try {
     if ($recipe.key.B.request.name -ne 'last_smith:sagequoia' -or $recipe.key.B.request.kill -ne 5000 -or $recipe.key.B.request.proud_soul -ne 50000 -or $recipe.key.B.request.refine -ne 50) {
         throw 'Unexpected Sagequoia request conditions in recipe JSON'
     }
-    $null = Read-EntryText $zip 'assets/sblegends/lang/en_us.json' | ConvertFrom-Json
-    $null = Read-EntryText $zip 'assets/sblegends/lang/zh_cn.json' | ConvertFrom-Json
-    $null = Read-EntryText $zip 'data/sblegends/slashblade/named_blades/kongowood.json' | ConvertFrom-Json
-    $null = Read-EntryText $zip 'data/sblegends/advancements/kongowood.json' | ConvertFrom-Json
-    Write-Output 'PASS: pack.mcmeta, mods.toml, recipe JSON, and all data/lang JSON validated.'
+    $enLang = Read-EntryText $zip 'assets/sblegends/lang/en_us.json' | ConvertFrom-Json
+    $zhLang = Read-EntryText $zip 'assets/sblegends/lang/zh_cn.json' | ConvertFrom-Json
+    if ($enLang.'enchantment.level.11' -ne 'XI' -or $enLang.'enchantment.level.12' -ne 'XII') { throw 'en_us missing enchantment.level.11/12' }
+    if ($zhLang.'enchantment.level.11' -ne 'XI' -or $zhLang.'enchantment.level.12' -ne 'XII') { throw 'zh_cn missing enchantment.level.11/12' }
+    $blade = Read-EntryText $zip 'data/sblegends/slashblade/named_blades/kongowood.json' | ConvertFrom-Json
+    $powerEntry = @($blade.enchantments | Where-Object { $_.id -eq 'minecraft:power' -and $_.lvl -eq 5 })
+    if ($blade.enchantments.Count -ne 5 -or $powerEntry.Count -ne 1) { throw 'named_blades/kongowood.json must have 5 enchantments including minecraft:power lvl 5' }
+    $adv = Read-EntryText $zip 'data/sblegends/advancements/kongowood.json' | ConvertFrom-Json
+    if (-not $adv.display.icon.nbt.Contains('id:"minecraft:power",lvl:5s')) { throw 'advancements/kongowood.json icon NBT missing power 5' }
+    Write-Output 'PASS: pack.mcmeta, mods.toml (1.1.5), recipe JSON, 5 enchantments incl. Power V, XI/XII lang, and all JSON validated.'
 } finally {
     $zip.Dispose()
 }
 
 Write-Output '=== 5. model.js Drift & UTF-8 No-BOM Check ==='
 $modelText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'model.js'), [Text.UTF8Encoding]::new($false))
-foreach ($mustHave in 'version="1.1.5-alpha"', "type:'sblegends:kongowood_shaped'", "['smite',10],['bane_of_arthropods',8],['unbreaking',12]", 'smite",lvl:10s},{id:"minecraft:bane_of_arthropods",lvl:8s},{id:"minecraft:unbreaking",lvl:12s', "'Kongowood-1.1.5-logo.png'") {
+foreach ($mustHave in 'version="1.1.5"', "type:'sblegends:kongowood_shaped'", "['smite',10],['bane_of_arthropods',8],['unbreaking',12],['power',5]", 'smite",lvl:10s},{id:"minecraft:bane_of_arthropods",lvl:8s},{id:"minecraft:unbreaking",lvl:12s},{id:"minecraft:power",lvl:5s', "'enchantment.level.11':'XI','enchantment.level.12':'XII'", "'Kongowood-1.1.5-logo.png'") {
     if (-not $modelText.Contains($mustHave)) { throw "model.js missing expected text: $mustHave" }
 }
-foreach ($mustNotHave in '1.1.3-alpha', '1.1.4-alpha', 'slashblade:shaped_blade', "['smite',6]", 'smite",lvl:6s', 'Kongowood-1.1.3-logo.png') {
+foreach ($mustNotHave in '1.1.3-alpha', '1.1.4-alpha', '1.1.5-alpha', 'slashblade:shaped_blade', "['smite',6]", 'smite",lvl:6s', 'Kongowood-1.1.3-logo.png') {
     if ($modelText.Contains($mustNotHave)) { throw "model.js still contains stale text: $mustNotHave" }
 }
-Write-Output 'PASS: model.js synced to 1.1.5-alpha with no stale drift.'
+Write-Output 'PASS: model.js synced to 1.1.5 (Power V + XI/XII lang) with no stale drift.'
 
 $textFiles = @(
     Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src'), (Join-Path $PSScriptRoot 'res'), (Join-Path $PSScriptRoot 'test') -Recurse -File |

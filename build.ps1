@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 $ExpectedEcjSha256 = 'AC0BA5876EAF7EBB47749A0D1BE179C51F194B9DD0B875D1C09E1B530F5A2DB5'
-$ArtifactName = 'Kongowood-1.1.5-alpha.jar'
+$ArtifactName = 'Kongowood-1.1.5.jar'
 
 if (-not $Java) {
     $jCmd = Get-Command java -ErrorAction SilentlyContinue
