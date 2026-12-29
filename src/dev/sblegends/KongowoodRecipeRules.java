@@ -17,6 +17,7 @@ public final class KongowoodRecipeRules {
     public static final int FLOOR_SMITE = 10;
     public static final int FLOOR_BANE = 8;
     public static final int FLOOR_UNBREAKING = 12;
+    public static final int FLOOR_POWER = 5;
 
     private KongowoodRecipeRules() {
     }

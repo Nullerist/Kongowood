@@ -33,6 +33,7 @@ public final class KongowoodRecipe extends SlashBladeShapedRecipe {
     public static final int FLOOR_SMITE = KongowoodRecipeRules.FLOOR_SMITE;
     public static final int FLOOR_BANE = KongowoodRecipeRules.FLOOR_BANE;
     public static final int FLOOR_UNBREAKING = KongowoodRecipeRules.FLOOR_UNBREAKING;
+    public static final int FLOOR_POWER = KongowoodRecipeRules.FLOOR_POWER;
 
     public static final RecipeSerializer<KongowoodRecipe> SERIALIZER =
             new SlashBladeShapedRecipeSerializer<ShapedRecipe, KongowoodRecipe>(
@@ -82,6 +83,7 @@ public final class KongowoodRecipe extends SlashBladeShapedRecipe {
         floors.put(Enchantments.f_44978_, Integer.valueOf(FLOOR_SMITE));
         floors.put(Enchantments.f_44979_, Integer.valueOf(FLOOR_BANE));
         floors.put(Enchantments.f_44986_, Integer.valueOf(FLOOR_UNBREAKING));
+        floors.put(Enchantments.f_44988_, Integer.valueOf(FLOOR_POWER));
 
         Map<Enchantment, Integer> enchants = new LinkedHashMap<Enchantment, Integer>(result.getAllEnchantments());
         if (KongowoodRecipeRules.enforceFloorMap(enchants, floors)) {

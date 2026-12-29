@@ -50,11 +50,12 @@ public final class KongowoodRecipeTest {
         m.put("smite", Integer.valueOf(KongowoodRecipeRules.FLOOR_SMITE));
         m.put("bane_of_arthropods", Integer.valueOf(KongowoodRecipeRules.FLOOR_BANE));
         m.put("unbreaking", Integer.valueOf(KongowoodRecipeRules.FLOOR_UNBREAKING));
+        m.put("power", Integer.valueOf(KongowoodRecipeRules.FLOOR_POWER));
         return m;
     }
 
     private static int vanillaMaxLevel(String id) {
-        if ("sharpness".equals(id) || "smite".equals(id) || "bane_of_arthropods".equals(id)) {
+        if ("sharpness".equals(id) || "smite".equals(id) || "bane_of_arthropods".equals(id) || "power".equals(id)) {
             return 5;
         }
         if ("unbreaking".equals(id) || "looting".equals(id)) {
@@ -128,17 +129,19 @@ public final class KongowoodRecipeTest {
         check("min install final smite=10", lvl(minNoAddon, "smite") == 10);
         check("min install final bane=8", lvl(minNoAddon, "bane_of_arthropods") == 8);
         check("min install final unbreaking=12", lvl(minNoAddon, "unbreaking") == 12);
+        check("min install final power=5", lvl(minNoAddon, "power") == 5);
         check("input sagequoia map immutable", sagequoia.equals(sagequoiaSnapshot));
 
         // 2. Full pack: Sagequoia WITH useful addon (Math.max override)
         Map<String, Integer> fullWithAddon = simulateMerge(floors, sagequoia, true);
         check("with addon merge keeps unbreaking=12", lvl(fullWithAddon, "unbreaking") == 12);
         check("with addon enforceFloorMap is no-op (false)", !KongowoodRecipeRules.enforceFloorMap(fullWithAddon, floors));
-        check("with addon final 7/10/8/12",
+        check("with addon final 7/10/8/12/5",
                 lvl(fullWithAddon, "sharpness") == 7
                         && lvl(fullWithAddon, "smite") == 10
                         && lvl(fullWithAddon, "bane_of_arthropods") == 8
-                        && lvl(fullWithAddon, "unbreaking") == 12);
+                        && lvl(fullWithAddon, "unbreaking") == 12
+                        && lvl(fullWithAddon, "power") == 5);
 
         // 3. Input with NO unbreaking
         Map<String, Integer> noUnbreaking = new LinkedHashMap<String, Integer>();
@@ -159,6 +162,39 @@ public final class KongowoodRecipeTest {
         check("high unbreaking 15 kept with addon", lvl(resHighWithAddon, "unbreaking") == 15);
         check("floor NEVER lowers valid higher unbreaking 15",
                 !KongowoodRecipeRules.enforceFloorMap(resHighWithAddon, floors) && lvl(resHighWithAddon, "unbreaking") == 15);
+
+        // 4b. Power V innate floor coverage (absent, < 5, == 5, > 5, lowered/missing recovery)
+        Map<String, Integer> noPower = new LinkedHashMap<String, Integer>();
+        noPower.put("sharpness", Integer.valueOf(3));
+        Map<String, Integer> resNoPower = simulateMerge(floors, noPower, false);
+        check("power absent stays 5 (no-op)", !KongowoodRecipeRules.enforceFloorMap(resNoPower, floors) && lvl(resNoPower, "power") == 5);
+
+        Map<String, Integer> lowPower = new LinkedHashMap<String, Integer>();
+        lowPower.put("power", Integer.valueOf(3));
+        Map<String, Integer> lowPowerSnap = new LinkedHashMap<String, Integer>(lowPower);
+        Map<String, Integer> resLowPowerNoAddon = simulateMerge(floors, lowPower, false);
+        check("power 3 without addon stays 5 (no-op)", !KongowoodRecipeRules.enforceFloorMap(resLowPowerNoAddon, floors) && lvl(resLowPowerNoAddon, "power") == 5);
+        Map<String, Integer> resLowPowerWithAddon = simulateMerge(floors, lowPower, true);
+        check("power 3 with addon stays 5 (no-op)", !KongowoodRecipeRules.enforceFloorMap(resLowPowerWithAddon, floors) && lvl(resLowPowerWithAddon, "power") == 5);
+        check("low power input map immutable", lowPower.equals(lowPowerSnap));
+
+        Map<String, Integer> eqPower = new LinkedHashMap<String, Integer>();
+        eqPower.put("power", Integer.valueOf(5));
+        Map<String, Integer> resEqPower = simulateMerge(floors, eqPower, false);
+        check("power 5 stays 5 (no-op)", !KongowoodRecipeRules.enforceFloorMap(resEqPower, floors) && lvl(resEqPower, "power") == 5);
+
+        Map<String, Integer> highPower = new LinkedHashMap<String, Integer>();
+        highPower.put("power", Integer.valueOf(7));
+        Map<String, Integer> resHighPowerNoAddon = simulateMerge(floors, highPower, false);
+        check("power 7 clamped by vanilla to 5; floor keeps 5", !KongowoodRecipeRules.enforceFloorMap(resHighPowerNoAddon, floors) && lvl(resHighPowerNoAddon, "power") == 5);
+        Map<String, Integer> resHighPowerWithAddon = simulateMerge(floors, highPower, true);
+        check("power 7 with addon preserved without downgrade",
+                !KongowoodRecipeRules.enforceFloorMap(resHighPowerWithAddon, floors) && lvl(resHighPowerWithAddon, "power") == 7);
+
+        Map<String, Integer> loweredPower = new LinkedHashMap<String, Integer>(floors);
+        loweredPower.put("power", Integer.valueOf(2));
+        check("simulated lowered power 2 restored to 5",
+                KongowoodRecipeRules.enforceFloorMap(loweredPower, floors) && lvl(loweredPower, "power") == 5);
 
         // 5. Other compatible enchantments preserved untouched
         Map<String, Integer> extraEnch = new LinkedHashMap<String, Integer>();
@@ -191,6 +227,7 @@ public final class KongowoodRecipeTest {
         alreadyHigher.put("smite", Integer.valueOf(10));
         alreadyHigher.put("bane_of_arthropods", Integer.valueOf(8));
         alreadyHigher.put("unbreaking", Integer.valueOf(12));
+        alreadyHigher.put("power", Integer.valueOf(5));
         check("higher sharpness 9 preserved without downgrade",
                 !KongowoodRecipeRules.enforceFloorMap(alreadyHigher, floors) && lvl(alreadyHigher, "sharpness") == 9);
 
@@ -200,7 +237,8 @@ public final class KongowoodRecipeTest {
         check("missing innate keys inserted", KongowoodRecipeRules.enforceFloorMap(missingKey, floors)
                 && lvl(missingKey, "smite") == 10
                 && lvl(missingKey, "bane_of_arthropods") == 8
-                && lvl(missingKey, "unbreaking") == 12);
+                && lvl(missingKey, "unbreaking") == 12
+                && lvl(missingKey, "power") == 5);
 
         // 8. Target blade guard
         ResourceLocation kongoId = ResourceLocation.fromNamespaceAndPath("sblegends", "kongowood");

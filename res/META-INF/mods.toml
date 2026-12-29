@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All Rights Reserved"
 [[mods]]
 modId="sblegends"
-version="1.1.5-alpha"
+version="1.1.5"
 logoFile="logo.png"
 displayName="拔刀剑传说 · 金刚木"
 description="""The final tempering of Sagequoia."""

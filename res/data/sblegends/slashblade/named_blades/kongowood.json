@@ -17,6 +17,10 @@
     {
       "id": "minecraft:unbreaking",
       "lvl": 12
+    },
+    {
+      "id": "minecraft:power",
+      "lvl": 5
     }
   ],
   "properties": {
